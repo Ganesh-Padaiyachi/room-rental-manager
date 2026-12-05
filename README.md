@@ -6,7 +6,7 @@ Data model mirrors your Apple Numbers workbook **Paying guests.numbers** (`Rents
 
 ## Prerequisites
 
-- Java 17+
+- Java 25+
 - Maven 3.9+
 - Node.js 18+
 
