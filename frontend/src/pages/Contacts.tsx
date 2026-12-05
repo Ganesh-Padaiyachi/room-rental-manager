@@ -27,10 +27,13 @@ export default function Contacts() {
 
   return (
     <>
-      <h2 className="page-title">Room directory</h2>
-      <p style={{ color: 'var(--muted)', marginTop: '-0.75rem' }}>
-        Contacts per room from your &quot;Paying Guests&quot; sheet (family members and phones).
-      </p>
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Directory</p>
+          <h1 className="page-title">Residents &amp; contacts</h1>
+          <p className="page-subtitle">Family and emergency contacts grouped by room.</p>
+        </div>
+      </header>
       <div className="grid-cards">
         {Object.entries(byRoom).map(([room, list]) => (
           <article key={room} className="card">

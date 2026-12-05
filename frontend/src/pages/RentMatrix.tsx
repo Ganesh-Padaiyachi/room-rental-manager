@@ -23,10 +23,13 @@ export default function RentMatrixPage() {
 
   return (
     <>
-      <h2 className="page-title">Rent &amp; electricity matrix</h2>
-      <p style={{ color: 'var(--muted)', marginTop: '-0.75rem', marginBottom: '1rem' }}>
-        Spreadsheet-style view matching your Numbers &quot;Rents&quot; sheet. Click a guest name to edit details.
-      </p>
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Collections</p>
+          <h1 className="page-title">Rent &amp; electricity</h1>
+          <p className="page-subtitle">Monthly payment overview across active rooms.</p>
+        </div>
+      </header>
       <div style={{ overflowX: 'auto' }}>
         <table className="data">
           <thead>

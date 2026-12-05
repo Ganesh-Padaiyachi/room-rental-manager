@@ -258,11 +258,28 @@ public class DataSeeder {
         r.setChargeType(type);
         r.setExpectedAmount(expected);
         r.setPaid(paid);
+        r.setPaymentDate(parsePaymentDate(notes));
         r.setPaymentNotes(notes);
         r.setSubMeterUnits(units);
         r.setMeterReadingNotes(meterNotes);
         r.setCombinedWithNote(combined);
         monthlyRepository.save(r);
+    }
+
+    private LocalDate parsePaymentDate(String notes) {
+        if (notes == null) return null;
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})")
+                .matcher(notes);
+        if (!matcher.find()) return null;
+        try {
+            return LocalDate.of(
+                    Integer.parseInt(matcher.group(3)),
+                    Integer.parseInt(matcher.group(2)),
+                    Integer.parseInt(matcher.group(1)));
+        } catch (RuntimeException ignored) {
+            return null;
+        }
     }
 
     private static BigDecimal bd(String value) {

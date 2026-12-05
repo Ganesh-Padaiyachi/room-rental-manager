@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class GuestRoomsService {
@@ -140,6 +139,7 @@ public class GuestRoomsService {
                 });
         record.setExpectedAmount(request.expectedAmount());
         record.setPaid(request.paid());
+        record.setPaymentDate(request.paymentDate());
         record.setPaymentNotes(request.paymentNotes());
         record.setSubMeterUnits(request.subMeterUnits());
         record.setMeterReadingNotes(request.meterReadingNotes());
@@ -212,6 +212,7 @@ public class GuestRoomsService {
                 record.getStay().getId(),
                 record.getId(),
                 record.isPaid(),
+                effectivePaymentDate(record),
                 record.getExpectedAmount(),
                 display,
                 record.getSubMeterUnits()
@@ -220,7 +221,8 @@ public class GuestRoomsService {
 
     private StaySummaryDto toSummary(Stay stay) {
         YearMonth now = YearMonth.now();
-        MonthlyStatusDto rent = monthlyStatus(stay.getId(), now.getYear(), now.getMonthValue(), ChargeType.RENT);
+        YearMonth dueRentPeriod = now.minusMonths(1);
+        MonthlyStatusDto rent = monthlyStatus(stay.getId(), dueRentPeriod.getYear(), dueRentPeriod.getMonthValue(), ChargeType.RENT);
         MonthlyStatusDto elec = monthlyStatus(stay.getId(), now.getYear(), now.getMonthValue(), ChargeType.ELECTRICITY);
         return new StaySummaryDto(
                 stay.getId(),
@@ -241,11 +243,34 @@ public class GuestRoomsService {
         );
     }
 
+    private LocalDate effectivePaymentDate(MonthlyRecord record) {
+        if (record.getPaymentDate() != null) {
+            return record.getPaymentDate();
+        }
+        if (record.getPaymentNotes() == null) {
+            return null;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})")
+                .matcher(record.getPaymentNotes());
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            return LocalDate.of(
+                    Integer.parseInt(matcher.group(3)),
+                    Integer.parseInt(matcher.group(2)),
+                    Integer.parseInt(matcher.group(1)));
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
     private MonthlyStatusDto monthlyStatus(Long stayId, int year, int month, ChargeType type) {
         return monthlyRecordRepository.findByStayIdAndYearAndBillingMonthAndChargeType(stayId, year, month, type)
                 .map(r -> new MonthlyStatusDto(
                         r.getId(), r.getYear(), r.getBillingMonth(), r.getChargeType(),
-                        r.getExpectedAmount(), r.isPaid(), r.getPaymentNotes(),
+                        r.getExpectedAmount(), r.isPaid(), effectivePaymentDate(r), r.getPaymentNotes(),
                         r.getSubMeterUnits(), r.getMeterReadingNotes(), r.getCombinedWithNote()))
                 .orElse(null);
     }

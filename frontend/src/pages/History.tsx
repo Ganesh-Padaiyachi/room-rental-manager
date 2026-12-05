@@ -28,7 +28,13 @@ export default function History() {
 
   return (
     <>
-      <h2 className="page-title">Historical guests</h2>
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Records</p>
+          <h1 className="page-title">Guest history</h1>
+          <p className="page-subtitle">Review past stays and cancelled agreements.</p>
+        </div>
+      </header>
 
       <h3>Guests who left</h3>
       <div className="grid-cards" style={{ marginBottom: '2rem' }}>

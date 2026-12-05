@@ -15,6 +15,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "monthly_records", uniqueConstraints = {
@@ -47,6 +48,9 @@ public class MonthlyRecord {
 
     @Column(nullable = false)
     private boolean paid = false;
+
+    @Column(name = "payment_date")
+    private LocalDate paymentDate;
 
     @Column(name = "payment_notes", length = 4000)
     private String paymentNotes;
@@ -114,6 +118,14 @@ public class MonthlyRecord {
 
     public void setPaid(boolean paid) {
         this.paid = paid;
+    }
+
+    public LocalDate getPaymentDate() {
+        return paymentDate;
+    }
+
+    public void setPaymentDate(LocalDate paymentDate) {
+        this.paymentDate = paymentDate;
     }
 
     public String getPaymentNotes() {

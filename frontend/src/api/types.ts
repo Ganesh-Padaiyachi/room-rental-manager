@@ -19,6 +19,7 @@ export interface MonthlyStatus {
   chargeType: ChargeType;
   expectedAmount: number | null;
   paid: boolean;
+  paymentDate: string | null;
   paymentNotes: string | null;
   subMeterUnits: number | null;
   meterReadingNotes: string | null;
@@ -67,6 +68,7 @@ export interface MonthlyRecord {
   chargeType: ChargeType;
   expectedAmount: number | null;
   paid: boolean;
+  paymentDate: string | null;
   paymentNotes: string | null;
   subMeterUnits: number | null;
   meterReadingNotes: string | null;
@@ -85,6 +87,7 @@ export interface MatrixCell {
   stayId: number;
   recordId: number | null;
   paid: boolean;
+  paymentDate: string | null;
   expectedAmount: number | null;
   displayText: string;
   subMeterUnits: number | null;

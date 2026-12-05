@@ -23,12 +23,16 @@ export default function StayDetail() {
     notes: '',
   });
 
+  const dueMonth = new Date();
+  dueMonth.setMonth(dueMonth.getMonth() - 1);
+
   const [monthForm, setMonthForm] = useState({
-    year: new Date().getFullYear(),
-    month: new Date().getMonth() + 1,
+    year: dueMonth.getFullYear(),
+    month: dueMonth.getMonth() + 1,
     chargeType: 'RENT',
     expectedAmount: '',
     paid: false,
+    paymentDate: '',
     paymentNotes: '',
     subMeterUnits: '',
     meterReadingNotes: '',
@@ -70,6 +74,7 @@ export default function StayDetail() {
       chargeType: monthForm.chargeType,
       expectedAmount: monthForm.expectedAmount ? Number(monthForm.expectedAmount) : null,
       paid: monthForm.paid,
+      paymentDate: monthForm.paymentDate || null,
       paymentNotes: monthForm.paymentNotes || null,
       subMeterUnits: monthForm.subMeterUnits ? Number(monthForm.subMeterUnits) : null,
       meterReadingNotes: monthForm.meterReadingNotes || null,
@@ -83,13 +88,19 @@ export default function StayDetail() {
 
   return (
     <>
-      <p>
-        <Link to="/">← Dashboard</Link>
-      </p>
-      <h2 className="page-title">
-        {stay.guestName} — {stay.roomName}
-      </h2>
-      {stay.status === 'LEFT' && <span className="badge left">Left</span>}
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Resident profile</p>
+          <h1 className="page-title">{stay.guestName}</h1>
+          <p className="page-subtitle">
+            {stay.roomName}
+            {stay.status === 'LEFT' ? ' · Former resident' : ' · Active resident'}
+          </p>
+        </div>
+        <Link className="header-action" to="/">
+          <span>← Overview</span>
+        </Link>
+      </header>
 
       <div className="card" style={{ marginBottom: '1rem', maxWidth: 520 }}>
         <div className="stat-row">
@@ -203,6 +214,7 @@ export default function StayDetail() {
                 <th>Type</th>
                 <th>Expected</th>
                 <th>Paid</th>
+                <th>Payment date</th>
                 <th>Notes</th>
                 <th>Sub-meter units</th>
               </tr>
@@ -216,6 +228,7 @@ export default function StayDetail() {
                   <td>{m.chargeType}</td>
                   <td>{m.expectedAmount != null ? formatMoney(m.expectedAmount) : '—'}</td>
                   <td>{m.paid ? 'Yes' : 'No'}</td>
+                  <td>{m.paymentDate ?? '—'}</td>
                   <td className="cell-text">{m.paymentNotes ?? '—'}</td>
                   <td>{m.subMeterUnits ?? '—'}</td>
                 </tr>
@@ -267,6 +280,14 @@ export default function StayDetail() {
                 onChange={(e) => setMonthForm({ ...monthForm, paid: e.target.checked })}
               />{' '}
               Mark as paid
+            </label>
+            <label>
+              Payment date
+              <input
+                type="date"
+                value={monthForm.paymentDate}
+                onChange={(e) => setMonthForm({ ...monthForm, paymentDate: e.target.value })}
+              />
             </label>
             <label>
               Payment notes (e.g. 8k paid on 7/12/2025)
